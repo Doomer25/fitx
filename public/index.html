@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitX - Gym Management System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.7.0/chart.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark background */
+        }
+        .sidebar {
+            background-color: #1F2937;
+        }
+        .main-content {
+            background-color: #111827;
+        }
+        .card {
+            background-color: #1F2937;
+            border: 1px solid #4B5563;
+        }
+        .btn-purple {
+            background-color: #8B5CF6;
+            transition: background-color 0.3s ease;
+        }
+        .btn-purple:hover {
+            background-color: #7C3AED;
+        }
+        .btn-red {
+            background-color: #EF4444;
+            transition: background-color 0.3s ease;
+        }
+        .btn-red:hover {
+            background-color: #DC2626;
+        }
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.75);
+        }
+        .modal-content {
+            background-color: #1F2937;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1F2937;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4B5563;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B7280;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <div id="app" class="flex h-screen">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar w-64 flex-shrink-0 flex flex-col p-4 space-y-4">
+            <div class="text-center py-4">
+                <h1 class="text-3xl font-bold text-white">
+                    <span class="text-purple-400">Fit</span>X
+                </h1>
+            </div>
+            <nav class="flex-grow">
+                <ul class="space-y-2">
+                    <li><a href="#" class="flex items-center p-3 rounded-lg text-lg hover:bg-gray-700 transition-colors duration-200 nav-link" data-target="dashboard">
+                        <svg class="w-6 h-6 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1V9a1 1 0 011-1h2a1 1 0 011 1v10a1 1 0 001 1h3m-6 0V9a1 1 0 00-1-1H9a1 1 0 00-1 1v10a1 1 0 001 1h2z"></path></svg>
+                        Dashboard
+                    </a></li>
+                    <li><a href="#" class="flex items-center p-3 rounded-lg text-lg hover:bg-gray-700 transition-colors duration-200 nav-link active" data-target="members">
+                        <svg class="w-6 h-6 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M15 21a6 6 0 00-9-5.197m0 0A5.975 5.975 0 0112 13a5.975 5.975 0 013-1.197M15 21a9 9 0 00-9-9m9 9a9 9 0 01-9-9m9 9v-9m0 9h6m-6 0a9 9 0 009-9v-9m0 9a9 9 0 01-9-9"></path></svg>
+                        Members
+                    </a></li>
+                    <li><a href="#" class="flex items-center p-3 rounded-lg text-lg hover:bg-gray-700 transition-colors duration-200 nav-link" data-target="inventory">
+                        <svg class="w-6 h-6 mr-3 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+                        Inventory
+                    </a></li>
+                </ul>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content flex-1 p-6 md:p-10 overflow-y-auto">
+            
+            <!-- Dashboard Section -->
+            <section id="dashboard" class="content-section">
+                <h2 class="text-4xl font-bold text-white mb-8">Dashboard</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Total Members Card -->
+                    <div class="card p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-lg">Total Members</p>
+                            <p id="total-members-count" class="text-4xl font-bold text-purple-400">0</p>
+                        </div>
+                        <svg class="w-16 h-16 text-purple-500 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                    </div>
+                    <!-- Total Dumbbells Card -->
+                    <div class="card p-6 rounded-xl shadow-lg flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-400 text-lg">Total Dumbbells</p>
+                            <p id="total-dumbbells-count" class="text-4xl font-bold text-purple-400">0</p>
+                        </div>
+                         <svg class="w-16 h-16 text-purple-500 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg> <!-- A generic icon for weights -->
+                    </div>
+                </div>
+                <!-- Membership Growth Chart -->
+                <div class="card mt-8 p-6 rounded-xl shadow-lg">
+                    <h3 class="text-2xl font-bold text-white mb-4">Membership Growth</h3>
+                    <canvas id="membershipChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Members Section -->
+            <section id="members" class="content-section hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-4xl font-bold text-white">Manage Members</h2>
+                    <button id="add-member-btn" class="btn-purple text-white font-bold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"></path></svg>
+                        Add Member
+                    </button>
+                </div>
+                <div class="card rounded-xl shadow-lg overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-800">
+                            <tr>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Name</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Join Date</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Plan</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="member-list" class="divide-y divide-gray-700">
+                            <!-- Member rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Inventory Section -->
+            <section id="inventory" class="content-section hidden">
+                <div class="flex justify-between items-center mb-8">
+                    <h2 class="text-4xl font-bold text-white">Inventory</h2>
+                    <button id="add-item-btn" class="btn-purple text-white font-bold py-3 px-6 rounded-lg shadow-md hover:shadow-lg transition-shadow duration-200 flex items-center">
+                        <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Add Equipment
+                    </button>
+                </div>
+                <div class="card rounded-xl shadow-lg overflow-hidden">
+                    <table class="w-full text-left">
+                        <thead class="bg-gray-800">
+                            <tr>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Equipment Name</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Quantity</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300">Condition</th>
+                                <th class="p-4 text-lg font-semibold text-gray-300 text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-list" class="divide-y divide-gray-700">
+                            <!-- Inventory rows will be injected here -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div id="add-member-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop hidden">
+        <div class="modal-content w-full max-w-lg p-8 rounded-2xl shadow-2xl m-4">
+            <h3 class="text-2xl font-bold text-white mb-6">New Gym Member</h3>
+            <form id="add-member-form">
+                <div class="mb-4">
+                    <label for="member-name" class="block text-gray-300 mb-2">Full Name</label>
+                    <input type="text" id="member-name" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                </div>
+                <div class="mb-6">
+                    <label for="membership-plan" class="block text-gray-300 mb-2">Membership Plan</label>
+                    <select id="membership-plan" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option>Monthly</option>
+                        <option>Quarterly</option>
+                        <option>Yearly</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancel-member-modal" class="py-2 px-6 bg-gray-600 hover:bg-gray-500 rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" class="py-2 px-6 btn-purple text-white rounded-lg">Add Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Inventory Modal -->
+    <div id="add-item-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-backdrop hidden">
+        <div class="modal-content w-full max-w-lg p-8 rounded-2xl shadow-2xl m-4">
+            <h3 class="text-2xl font-bold text-white mb-6">New Equipment</h3>
+            <form id="add-item-form">
+                <div class="mb-4">
+                    <label for="item-name" class="block text-gray-300 mb-2">Equipment Name</label>
+                    <input type="text" id="item-name" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" required>
+                </div>
+                <div class="mb-4">
+                    <label for="item-quantity" class="block text-gray-300 mb-2">Quantity</label>
+                    <input type="number" id="item-quantity" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500" required min="1">
+                </div>
+                <div class="mb-6">
+                    <label for="item-condition" class="block text-gray-300 mb-2">Condition</label>
+                    <select id="item-condition" class="w-full p-3 bg-gray-700 border border-gray-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <option>New</option>
+                        <option>Good</option>
+                        <option>Fair</option>
+                        <option>Worn</option>
+                    </select>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancel-item-modal" class="py-2 px-6 bg-gray-600 hover:bg-gray-500 rounded-lg transition-colors">Cancel</button>
+                    <button type="submit" class="py-2 px-6 btn-purple text-white rounded-lg">Add Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script type="module">
+        // Firebase Imports
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-analytics.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+        import { getFirestore, collection, onSnapshot, addDoc, deleteDoc, doc, setLogLevel } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-firestore.js";
+
+        // --- Firebase Configuration ---
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyAEex14QGbkhJz9lpBn47NvA1Q_Bx7ra1c",
+            authDomain: "gymm-815b7.firebaseapp.com",
+            projectId: "gymm-815b7",
+            storageBucket: "gymm-815b7.firebasestorage.app",
+            messagingSenderId: "84016271425",
+            appId: "1:84016271425:web:0a60e509a13ae7c81ef6c0",
+            measurementId: "G-WSGDR4W9DM"
+        };
+
+        // --- Initialize Firebase ---
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = firebaseConfig.appId; // Use appId from your config
+        setLogLevel('debug');
+        
+        let userId = null;
+        let membersCollection, inventoryCollection;
+        let membershipChart = null;
+
+        // Get button elements to disable them initially
+        const addMemberBtn = document.getElementById('add-member-btn');
+        const addItemBtn = document.getElementById('add-item-btn');
+        addMemberBtn.disabled = true;
+        addItemBtn.disabled = true;
+        addMemberBtn.classList.add('opacity-50', 'cursor-not-allowed');
+        addItemBtn.classList.add('opacity-50', 'cursor-not-allowed');
+
+
+        // --- Authentication ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                console.log("User is signed in with UID:", user.uid);
+                userId = user.uid;
+                initializeCollections();
+                setupListeners();
+
+                // Enable buttons now that auth is complete
+                addMemberBtn.disabled = false;
+                addItemBtn.disabled = false;
+                addMemberBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                addItemBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            } else {
+                console.log("No user signed in. Signing in anonymously.");
+                 try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                } catch (error) {
+                    console.error("Error during sign-in:", error);
+                }
+            }
+        });
+
+        function initializeCollections() {
+            if (!userId) return;
+            // Using simplified, root-level collections
+            membersCollection = collection(db, `members`);
+            inventoryCollection = collection(db, `inventory`);
+        }
+        
+        // --- UI Navigation ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        const contentSections = document.querySelectorAll('.content-section');
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const targetId = link.dataset.target;
+
+                navLinks.forEach(navLink => navLink.classList.remove('bg-gray-700', 'text-white'));
+                link.classList.add('bg-gray-700', 'text-white');
+
+                contentSections.forEach(section => {
+                    if (section.id === targetId) {
+                        section.classList.remove('hidden');
+                    } else {
+                        section.classList.add('hidden');
+                    }
+                });
+            });
+        });
+        
+        // --- Real-time Data Listeners ---
+        function setupListeners() {
+            if (!userId) {
+                console.log("Cannot setup listeners, user not authenticated.");
+                return;
+            }
+            // Listen for member changes
+            onSnapshot(membersCollection, (snapshot) => {
+                const members = [];
+                snapshot.forEach(doc => {
+                    members.push({ id: doc.id, ...doc.data() });
+                });
+                renderMembers(members);
+                updateDashboard(members, null);
+                updateChart(members);
+            });
+
+            // Listen for inventory changes
+            onSnapshot(inventoryCollection, (snapshot) => {
+                const inventory = [];
+                snapshot.forEach(doc => {
+                    inventory.push({ id: doc.id, ...doc.data() });
+                });
+                renderInventory(inventory);
+                updateDashboard(null, inventory);
+            });
+        }
+
+        // --- DOM Rendering ---
+        const memberList = document.getElementById('member-list');
+        const inventoryList = document.getElementById('inventory-list');
+
+        function renderMembers(members) {
+            memberList.innerHTML = '';
+            if (members.length === 0) {
+                memberList.innerHTML = '<tr><td colspan="4" class="text-center p-6 text-gray-400">No members found. Add one!</td></tr>';
+                return;
+            }
+            members.forEach(member => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-800 transition-colors';
+                row.innerHTML = `
+                    <td class="p-4">${member.name}</td>
+                    <td class="p-4">${new Date(member.joinDate).toLocaleDateString()}</td>
+                    <td class="p-4">${member.plan}</td>
+                    <td class="p-4 text-center">
+                        <button class="btn-red text-white py-1 px-3 rounded remove-member-btn" data-id="${member.id}">Remove</button>
+                    </td>
+                `;
+                memberList.appendChild(row);
+            });
+        }
+        
+        function renderInventory(inventory) {
+            inventoryList.innerHTML = '';
+             if (inventory.length === 0) {
+                inventoryList.innerHTML = '<tr><td colspan="4" class="text-center p-6 text-gray-400">No inventory found. Add some dumbbells!</td></tr>';
+                return;
+            }
+            // Sort by weight
+            inventory.sort((a, b) => a.name.localeCompare(b.name));
+            inventory.forEach(item => {
+                const row = document.createElement('tr');
+                 row.className = 'hover:bg-gray-800 transition-colors';
+                row.innerHTML = `
+                    <td class="p-4">${item.name}</td>
+                    <td class="p-4">${item.quantity}</td>
+                    <td class="p-4">${item.condition}</td>
+                    <td class="p-4 text-center">
+                        <button class="btn-red text-white py-1 px-3 rounded remove-item-btn" data-id="${item.id}">Remove</button>
+                    </td>
+                `;
+                inventoryList.appendChild(row);
+            });
+        }
+
+        // --- Dashboard & Chart Updates ---
+        const totalMembersCount = document.getElementById('total-members-count');
+        const totalDumbbellsCount = document.getElementById('total-dumbbells-count');
+        
+        let currentMembersCount = 0;
+        let currentDumbbellsCount = 0;
+        
+        function updateDashboard(members, inventory) {
+             if (members) {
+                currentMembersCount = members.length;
+             }
+             if (inventory) {
+                currentDumbbellsCount = inventory.reduce((total, item) => total + parseInt(item.quantity, 10), 0);
+             }
+            totalMembersCount.textContent = currentMembersCount;
+            totalDumbbellsCount.textContent = currentDumbbellsCount;
+        }
+        
+        function updateChart(members) {
+            const ctx = document.getElementById('membershipChart').getContext('2d');
+            const monthlyData = members.reduce((acc, member) => {
+                const month = new Date(member.joinDate).toLocaleString('default', { month: 'short', year: 'numeric' });
+                acc[month] = (acc[month] || 0) + 1;
+                return acc;
+            }, {});
+
+            const sortedLabels = Object.keys(monthlyData).sort((a,b) => new Date(a) - new Date(b));
+            const data = sortedLabels.map(label => monthlyData[label]);
+            
+            if (membershipChart) {
+                membershipChart.destroy();
+            }
+
+            membershipChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: sortedLabels,
+                    datasets: [{
+                        label: 'New Members per Month',
+                        data: data,
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                             ticks: {
+                                color: '#d1d5db'
+                            }
+                        },
+                        x: {
+                             grid: {
+                                color: 'rgba(255, 255, 255, 0.1)'
+                            },
+                            ticks: {
+                                color: '#d1d5db'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                           labels: {
+                               color: '#d1d5db'
+                           }
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // --- Modal Handling ---
+        const addMemberModal = document.getElementById('add-member-modal');
+        const addItemModal = document.getElementById('add-item-modal');
+
+        document.getElementById('add-member-btn').addEventListener('click', () => addMemberModal.classList.remove('hidden'));
+        document.getElementById('cancel-member-modal').addEventListener('click', () => addMemberModal.classList.add('hidden'));
+        document.getElementById('add-item-btn').addEventListener('click', () => addItemModal.classList.remove('hidden'));
+        document.getElementById('cancel-item-modal').addEventListener('click', () => addItemModal.classList.add('hidden'));
+
+        // --- Firestore Actions ---
+        // Add Member
+        document.getElementById('add-member-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!userId) return;
+            const name = document.getElementById('member-name').value;
+            const plan = document.getElementById('membership-plan').value;
+            
+            try {
+                 await addDoc(membersCollection, {
+                    name: name,
+                    plan: plan,
+                    joinDate: new Date().toISOString()
+                });
+                e.target.reset();
+                addMemberModal.classList.add('hidden');
+            } catch (error) {
+                console.error("Error adding member: ", error);
+            }
+        });
+        
+        // Add Inventory Item
+        document.getElementById('add-item-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!userId) return;
+            const name = document.getElementById('item-name').value;
+            const quantity = document.getElementById('item-quantity').value;
+            const condition = document.getElementById('item-condition').value;
+
+            try {
+                 await addDoc(inventoryCollection, {
+                    name: name,
+                    quantity: parseInt(quantity),
+                    condition: condition
+                });
+                e.target.reset();
+                addItemModal.classList.add('hidden');
+            } catch(error) {
+                console.error("Error adding item: ", error);
+            }
+        });
+
+        // Remove Items (Event Delegation)
+        document.body.addEventListener('click', async (e) => {
+            if (!userId) return;
+            // Remove Member
+            if (e.target.classList.contains('remove-member-btn')) {
+                const id = e.target.dataset.id;
+                try {
+                    await deleteDoc(doc(db, "members", id));
+                } catch(error) {
+                    console.error("Error removing member:", error);
+                }
+            }
+            // Remove Inventory Item
+            if (e.target.classList.contains('remove-item-btn')) {
+                const id = e.target.dataset.id;
+                try {
+                     await deleteDoc(doc(db, "inventory", id));
+                } catch(error) {
+                    console.error("Error removing item: ", error);
+                }
+            }
+        });
+
+        // Default to dashboard view on load
+        document.querySelector('.nav-link[data-target="dashboard"]').click();
+
+    </script>
+</body>
+</html>
+
+
+
+
