@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Allow authenticated users to read/write members
+    match /members/{memberId} {
+      allow read, write: if request.auth != null;
+    }
+    
+    // Allow authenticated users to read/write inventory
+    match /inventory/{itemId} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}
